@@ -89,6 +89,13 @@ namespace HCMPortal.Controllers
                     pageviewModel.HtmlContent = "<p>No Content Found</p>";
                 }
             }
+
+            if(String.IsNullOrEmpty(pageviewModel.PageType))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+
             return View(pageviewModel);
         }
 
@@ -139,6 +146,10 @@ namespace HCMPortal.Controllers
                 {
                     pageviewModel.HtmlContent = "<p>No Content Found</p>";
                 }
+            }
+            if (String.IsNullOrEmpty(pageviewModel.PageType))
+            {
+                return RedirectToAction("Index", "Home");
             }
             return View("Blogdetails", pageviewModel);
         }

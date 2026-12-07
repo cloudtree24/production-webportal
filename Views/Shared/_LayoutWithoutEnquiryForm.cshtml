@@ -1,4 +1,10 @@
 ﻿@using HCMPortal.Helper
+@using Microsoft.AspNetCore.Http
+@using Microsoft.Extensions.Hosting.Internal
+@using Microsoft.AspNetCore.Hosting
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebHostEnvironment
+@using System.IO
+@using Microsoft.AspNetCore.Hosting
 @inject IHttpContextAccessor HttpContextAccessor
 <!DOCTYPE html>
 <html lang="en">
@@ -410,11 +416,104 @@
 
                     <div class="d-flex align-items-center gap-1">
 
+                        @{
+                            string sessionImg = HttpContextAccessor.HttpContext?.Session.GetString("ProfileImage");
+                            //string ProfileImage = string.IsNullOrEmpty(sessionImg) ? "../../assets/UploadImg/18102025104152.png" : "../../assets/UploadImg/" + sessionImg;
+                            if (String.IsNullOrEmpty(sessionImg))
+                            {
+                                sessionImg = "/assets/images/user_icon.png";
+                            }
+                            else
+                            {
+                                // 1. Define the relative path within the wwwroot folder
+                                string relativePath = System.IO.Path.Combine("assets", "UploadImg", sessionImg);
+
+                                // 2. Get the full physical path on the server
+                                // The WebRootPath points to the application's wwwroot folder.
+                                string absolutePath = System.IO.Path.Combine(WebHostEnvironment.WebRootPath, relativePath);
+
+                                // 3. Check if the file exists
+                                bool fileExists = System.IO.File.Exists(absolutePath);
+
+                                if (fileExists)
+                                {
+                                    // The file is present
+                                    sessionImg = $"/{relativePath}";
+                                }
+                                else
+                                {
+                                    // The file is not present
+                                    sessionImg = Common.ImageAndDocSavePageAddress() + "assets/UploadImg/" + sessionImg;
+                                }
+                            }
+                        }
                         @if (Context.Session.GetInt32("UserId") == null || Context.Session.GetInt32("UserId") == 0)
                         {
                             @* <a asp-action="Login" asp-controller="CustomerManagement" class="ct-btn__primary">Login</a> *@
                             <a asp-route="CustomerLogin" class="ct-btn__primary">Login</a>
 
+                        }
+                        else
+                        {
+                            <ul class="navbar-nav">
+
+                                <li class="nav-item">
+                                    @* <a class="nav-link active" aria-current="page" asp-controller="CustomerManagement" asp-action="PortalDashboard"> *@
+                                    <a class="nav-link active" aria-current="page" asp-route="CustomerDashboard">
+                                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-route="CustomerTraining">
+                                        <i class="fas fa-graduation-cap"></i> Training
+                                    </a>
+                                </li>
+
+                                <!-- Notification Dropdown -->
+                                <li class="dropdown" id="notificationArea">
+                                    @await Component.InvokeAsync("Notification")
+                                </li>
+
+                                <li class="dropdown profile">
+                                    <a href="#" class="profile-btn nav-link">
+                                        <img src="@sessionImg" class="img-fluid" alt="user" />
+                                    </a>
+                                    <ul class="dropdown-menu p-2">
+                                        <li class="p-2">
+                                            <div class="profile-text">
+                                                <h5 class="mb-0 text-ellipsis">@HttpContextAccessor.HttpContext?.Session.GetString("Contactperson")</h5>
+                                                <div><span>@HttpContextAccessor.HttpContext?.Session.GetString("UserName")</span></div>
+                                            </div>
+
+                                        </li>
+
+                                        <li class="divider"></li>
+
+                                        <li class="nav-item">
+                                            @* <a asp-action="PortalProfile" asp-controller="CustomerManagement" class="nav-link"> *@
+                                            <a asp-route="CustomerProfile" class="nav-link">
+                                                <span class="profile-menu-icon">
+                                                    <i class="fa-regular fa-user pe-2"></i> Profile
+                                                </span>
+                                                <i class="bi bi-chevron-right profile-menu-arrow"></i>
+                                            </a>
+                                        </li>
+
+                                        <li class="divider"></li>
+
+                                        <li class="nav-item">
+                                            @* <a asp-action="Logout" asp-controller="CustomerManagement" class="nav-link"> *@
+                                            <a asp-route="CustomerLogout" class="nav-link">
+                                                <span class="profile-menu-icon">
+                                                    <i class="bi bi-box-arrow-right pe-2"></i> Logout
+                                                </span>
+                                                <i class="bi bi-chevron-right profile-menu-arrow"></i>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                            </ul>
                         }
 
                         @*  <a href="./register" class="booknow-btn">Register</a> *@
